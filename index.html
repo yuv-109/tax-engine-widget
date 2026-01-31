@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Freelancer Tax Engine</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --border: #eef0f2;
+            --text-main: #1a1a1a;
+            --text-sub: #666666;
+            --tax: #ff4d4d;
+            --profit: #00d26a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 360px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+
+        .header {
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .header h2 {
+            font-size: 16px;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .input-row {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            background: #f9f9fb;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #000;
+            background: #fff;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .stat-box {
+            padding: 16px;
+            border-radius: 8px;
+            background: #f9f9fb;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .tax-reserve { color: var(--tax); }
+        .net-profit { color: var(--profit); }
+
+        .progress-container {
+            margin-top: 20px;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        #tax-bar { height: 100%; background: var(--tax); transition: width 0.4s ease; }
+        #profit-bar { height: 100%; background: var(--profit); transition: width 0.4s ease; }
+
+        .alert {
+            margin-top: 15px;
+            font-size: 11px;
+            text-align: center;
+            color: var(--tax);
+            display: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h2>Profit & Tax Engine</h2>
+    </div>
+
+    <div class="input-row">
+        <label>Invoice Amount</label>
+        <input type="number" id="amt" placeholder="e.g. 5000" oninput="calc()">
+    </div>
+
+    <div class="input-row">
+        <label>Tax Rate (%)</label>
+        <input type="number" id="rate" value="20" oninput="calc()">
+    </div>
+
+    <div class="progress-container">
+        <div id="tax-bar" style="width: 20%"></div>
+        <div id="profit-bar" style="width: 80%"></div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">TAX RESERVE</div>
+            <div class="stat-value tax-reserve" id="taxVal">$0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">SAFE TO SPEND</div>
+            <div class="stat-value net-profit" id="profitVal">$0</div>
+        </div>
+    </div>
+
+    <div id="warning" class="alert">⚠️ Warning: High Tax Liability detected.</div>
+</div>
+
+<script>
+    // Load saved tax rate
+    window.onload = () => {
+        const savedRate = localStorage.getItem('taxRate');
+        if(savedRate) document.getElementById('rate').value = savedRate;
+        calc();
+    }
+
+    function calc() {
+        const amt = parseFloat(document.getElementById('amt').value) || 0;
+        const rate = parseFloat(document.getElementById('rate').value) || 0;
+        
+        // Save rate for next time
+        localStorage.setItem('taxRate', rate);
+
+        const tax = amt * (rate / 100);
+        const profit = amt - tax;
+
+        document.getElementById('taxVal').innerText = "$" + tax.toLocaleString();
+        document.getElementById('profitVal').innerText = "$" + profit.toLocaleString();
+
+        // Update Progress
+        const taxRatio = (tax / amt) * 100 || 0;
+        const profitRatio = 100 - taxRatio;
+        
+        document.getElementById('tax-bar').style.width = taxRatio + "%";
+        document.getElementById('profit-bar').style.width = profitRatio + "%";
+
+        // Toggle Alert
+        document.getElementById('warning').style.display = tax > 1000 ? 'block' : 'none';
+    }
+</script>
+
+</body>
+</html>
